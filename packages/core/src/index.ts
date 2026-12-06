@@ -38,3 +38,5 @@ export * from './types/avatars';
 export * from './types/build';
 export * from './lib/servers';
 export * from './types/auth';
+export * from './assistant/citation-binding';
+export * from './types/assistant-citation';

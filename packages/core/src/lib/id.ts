@@ -44,6 +44,10 @@ export enum IdType {
   Job = 'jb',
   Download = 'dl',
   Tab = 'tb',
+  AssistantTask = 'at',
+  AssistantToolCall = 'tc',
+  CitationEvidence = 'ce',
+  AssistantCitation = 'ci',
 }
 
 export const SpecialId = {

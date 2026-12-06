@@ -52,6 +52,10 @@ export enum ApiErrorCode {
   TokenMissing = 'token_missing',
   TokenInvalid = 'token_invalid',
   RootNotFound = 'root_not_found',
+  AssistantTaskNotFound = 'assistant_task_not_found',
+  CitationEvidenceNotFound = 'citation_evidence_not_found',
+  CitationEvidenceAccessDenied = 'citation_evidence_access_denied',
+  CitationVersionConflict = 'citation_version_conflict',
 
   ValidationError = 'validation_error',
   TooManyRequests = 'too_many_requests',
