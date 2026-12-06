@@ -13,12 +13,36 @@ export class MobilePathService implements PathService {
     'workspaces'
   );
 
-  private getWorkspaceDirectoryPath(userId: string): string {
-    return new Directory(this.workspacesDirectoryPath, userId).uri;
+  private getAccountDirectoryPath(accountId: string): string {
+    return new Directory(this.workspacesDirectoryPath, accountId).uri;
   }
 
-  private getWorkspaceFilesDirectoryPath(userId: string): string {
-    return new Directory(this.getWorkspaceDirectoryPath(userId), 'files').uri;
+  private getWorkspaceDirectoryPath(
+    accountId: string,
+    workspaceId: string
+  ): string {
+    return new Directory(this.getAccountDirectoryPath(accountId), workspaceId)
+      .uri;
+  }
+
+  private getWorkspaceFilesDirectoryPath(
+    accountId: string,
+    workspaceId: string
+  ): string {
+    return new Directory(
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
+      'files'
+    ).uri;
+  }
+
+  private getWorkspaceSearchIndexPath(
+    accountId: string,
+    workspaceId: string
+  ): string {
+    return new Directory(
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
+      'search'
+    ).uri;
   }
 
   private getAssetsSourcePath(): string {
@@ -49,25 +73,33 @@ export class MobilePathService implements PathService {
     return new File(Paths.document, 'temp', name).uri;
   }
 
-  public workspace(userId: string): string {
-    return this.getWorkspaceDirectoryPath(userId);
+  public workspace(accountId: string, workspaceId: string): string {
+    return this.getWorkspaceDirectoryPath(accountId, workspaceId);
   }
 
-  public workspaceDatabase(userId: string): string {
-    return new File(this.getWorkspaceDirectoryPath(userId), 'workspace.db').uri;
+  public workspaceDatabase(accountId: string, workspaceId: string): string {
+    return new File(
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
+      'workspace.db'
+    ).uri;
   }
 
-  public workspaceFiles(userId: string): string {
-    return this.getWorkspaceFilesDirectoryPath(userId);
+  public workspaceSearchIndex(accountId: string, workspaceId: string): string {
+    return this.getWorkspaceSearchIndexPath(accountId, workspaceId);
+  }
+
+  public workspaceFiles(accountId: string, workspaceId: string): string {
+    return this.getWorkspaceFilesDirectoryPath(accountId, workspaceId);
   }
 
   public workspaceFile(
-    userId: string,
+    accountId: string,
+    workspaceId: string,
     fileId: string,
     extension: string
   ): string {
     return new File(
-      this.getWorkspaceFilesDirectoryPath(userId),
+      this.getWorkspaceFilesDirectoryPath(accountId, workspaceId),
       fileId + extension
     ).uri;
   }

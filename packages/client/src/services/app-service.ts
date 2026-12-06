@@ -20,6 +20,7 @@ import { KyselyService } from '@colanode/client/services/kysely-service';
 import { MetadataService } from '@colanode/client/services/metadata-service';
 import { PathService } from '@colanode/client/services/path-service';
 import { ServerService } from '@colanode/client/services/server-service';
+import { WorkspaceCleanupService } from '@colanode/client/services/workspaces/workspace-cleanup-service';
 import { WorkspaceService } from '@colanode/client/services/workspaces/workspace-service';
 import { Account } from '@colanode/client/types/accounts';
 import { ServerAttributes } from '@colanode/client/types/servers';
@@ -50,6 +51,7 @@ export class AppService {
   public readonly assets: AssetService;
   public readonly jobs: JobService;
   public readonly client: KyInstance;
+  public readonly cleanups: WorkspaceCleanupService;
 
   constructor(
     meta: AppMeta,
@@ -81,6 +83,7 @@ export class AppService {
     });
 
     this.metadata = new MetadataService(this);
+    this.cleanups = new WorkspaceCleanupService(this);
 
     this.eventSubscriptionId = eventBus.subscribe((event) => {
       if (event.type === 'account.deleted') {
@@ -135,6 +138,8 @@ export class AppService {
     await this.initServers();
     await this.initAccounts();
     await this.initWorkspaces();
+    // Reclaim data for workspaces removed before a previous app exit.
+    await this.cleanups.reconcile();
     await this.fs.makeDirectory(this.path.temp);
     await this.jobs.init();
     await this.initJobSchedules();
@@ -324,6 +329,7 @@ export class AppService {
   private async initJobSchedules(): Promise<void> {
     await this.initTempFilesCleanJobSchedule();
     await this.initAvatarsCleanJobSchedule();
+    await this.initWorkspaceCleanupsReconcileJobSchedule();
   }
 
   private async initTempFilesCleanJobSchedule(): Promise<void> {
@@ -351,6 +357,23 @@ export class AppService {
         type: 'avatars.clean',
       },
       ms('1 day'),
+      {
+        deduplication: {
+          key: scheduleId,
+          replace: true,
+        },
+      }
+    );
+  }
+
+  private async initWorkspaceCleanupsReconcileJobSchedule(): Promise<void> {
+    const scheduleId = 'workspace.cleanups.reconcile';
+    await this.jobs.upsertJobSchedule(
+      scheduleId,
+      {
+        type: 'workspace.cleanups.reconcile',
+      },
+      ms('5 minutes'),
       {
         deduplication: {
           key: scheduleId,

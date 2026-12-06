@@ -49,7 +49,10 @@ export class WorkspaceService {
     this.account = account;
 
     this.database = account.app.kysely.build<WorkspaceDatabaseSchema>({
-      path: account.app.path.workspaceDatabase(this.workspace.userId),
+      path: account.app.path.workspaceDatabase(
+        this.workspace.accountId,
+        this.workspace.workspaceId
+      ),
       readonly: false,
     });
 
@@ -139,23 +142,35 @@ export class WorkspaceService {
     await migrator.migrateToLatest();
   }
 
+  /**
+   * Release in-memory resources (database connection and background services)
+   * without touching on-disk data. Used when the workspace is being removed
+   * and the actual file cleanup is driven by the cleanup ledger.
+   */
+  public destroy(): void {
+    this.database.destroy();
+    this.synchronizer.destroy();
+    this.radar.destroy();
+  }
+
   public async delete(): Promise<void> {
     try {
-      this.database.destroy();
-      this.synchronizer.destroy();
-      this.radar.destroy();
+      // Stop holding the SQLite file before it is reclaimed.
+      this.destroy();
 
-      const databasePath = this.account.app.path.workspaceDatabase(
-        this.workspace.userId
+      // Record the pending on-disk cleanup first. The ledger makes the
+      // deletion recoverable: if the app is killed before the files are
+      // removed, a startup reconciliation job finishes the job and the local
+      // index can never silently come back or keep consuming quota.
+      await this.account.app.cleanups.enqueue({
+        accountId: this.workspace.accountId,
+        workspaceId: this.workspace.workspaceId,
+        userId: this.workspace.userId,
+      });
+
+      await this.account.app.cleanups.cleanupEntry(
+        `${this.workspace.accountId}:${this.workspace.workspaceId}`
       );
-
-      await this.account.app.kysely.delete(databasePath);
-
-      const workspacePath = this.account.app.path.workspace(
-        this.workspace.userId
-      );
-
-      await this.account.app.fs.delete(workspacePath);
 
       await this.account.app.database
         .deleteFrom('workspaces')

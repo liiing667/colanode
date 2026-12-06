@@ -42,7 +42,8 @@ export class FileService {
     this.app = workspace.account.app;
     this.workspace = workspace;
     this.filesDir = this.workspace.account.app.path.workspaceFiles(
-      this.workspace.userId
+      this.workspace.accountId,
+      this.workspace.workspaceId
     );
   }
 
@@ -364,7 +365,12 @@ export class FileService {
   }
 
   private buildFilePath(id: string, extension: string): string {
-    return this.app.path.workspaceFile(this.workspace.userId, id, extension);
+    return this.app.path.workspaceFile(
+      this.workspace.accountId,
+      this.workspace.workspaceId,
+      id,
+      extension
+    );
   }
 
   public async cleanupFiles(): Promise<void> {
@@ -402,7 +408,8 @@ export class FileService {
         const name = this.app.path.filename(fsFile);
         const extension = this.app.path.extension(fsFile);
         const filePath = this.app.path.workspaceFile(
-          this.workspace.userId,
+          this.workspace.accountId,
+          this.workspace.workspaceId,
           name,
           extension
         );

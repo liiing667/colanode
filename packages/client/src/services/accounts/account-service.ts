@@ -332,11 +332,25 @@ export class AccountService {
       }
 
       for (const deletedWorkspace of result.deletedWorkspaces) {
+        // The server removed this workspace. Record its local data in the
+        // recoverable cleanup ledger so its SQLite cache, offline search
+        // index and downloaded files are reclaimed even if the app is killed
+        // before deletion completes. Without this, the orphaned data would
+        // survive restarts and keep consuming storage quota.
+        await this.app.cleanups.enqueue({
+          accountId: deletedWorkspace.account_id,
+          workspaceId: deletedWorkspace.workspace_id,
+          userId: deletedWorkspace.user_id,
+        });
+
         eventBus.publish({
           type: 'workspace.deleted',
           workspace: mapWorkspace(deletedWorkspace),
         });
       }
+
+      // Reclaim any pending local data for workspaces removed by the server.
+      await this.app.cleanups.reconcile();
     } catch (error) {
       const parsedError = await parseApiError(error);
       if (this.isSyncInvalid(parsedError)) {

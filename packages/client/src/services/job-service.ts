@@ -21,6 +21,7 @@ import { MutationsSyncJobHandler } from '@colanode/client/jobs/mutations-sync';
 import { ServerSyncJobHandler } from '@colanode/client/jobs/server-sync';
 import { TempFilesCleanJobHandler } from '@colanode/client/jobs/temp-files-clean';
 import { TokenDeleteJobHandler } from '@colanode/client/jobs/token-delete';
+import { WorkspaceCleanupsReconcileJobHandler } from '@colanode/client/jobs/workspace-cleanups-reconcile';
 import { WorkspaceFilesCleanJobHandler } from '@colanode/client/jobs/workspace-files-clean';
 import { SleepScheduler } from '@colanode/client/lib/sleep-scheduler';
 import { AppService } from '@colanode/client/services/app-service';
@@ -60,6 +61,9 @@ export class JobService {
       'avatar.download': new AvatarDownloadJobHandler(app),
       'avatars.clean': new AvatarsCleanJobHandler(app),
       'local.file.download': new LocalFileDownloadJobHandler(app),
+      'workspace.cleanups.reconcile': new WorkspaceCleanupsReconcileJobHandler(
+        app
+      ),
     };
   }
 

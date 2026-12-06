@@ -21,13 +21,19 @@ export class DesktopPathService implements PathService {
     'workspaces'
   );
 
-  private getWorkspaceDirectoryPath(userId: string): string {
-    return this.nativePath.join(this.workspacesPath, userId);
+  private getWorkspaceDirectoryPath(
+    accountId: string,
+    workspaceId: string
+  ): string {
+    return this.nativePath.join(this.workspacesPath, accountId, workspaceId);
   }
 
-  private getWorkspaceFilesDirectoryPath(userId: string): string {
+  private getWorkspaceFilesDirectoryPath(
+    accountId: string,
+    workspaceId: string
+  ): string {
     return this.nativePath.join(
-      this.getWorkspaceDirectoryPath(userId),
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
       'files'
     );
   }
@@ -67,28 +73,36 @@ export class DesktopPathService implements PathService {
     return this.nativePath.join(this.avatarsPath, avatarId + '.jpeg');
   }
 
-  public workspace(userId: string): string {
-    return this.getWorkspaceDirectoryPath(userId);
+  public workspace(accountId: string, workspaceId: string): string {
+    return this.getWorkspaceDirectoryPath(accountId, workspaceId);
   }
 
-  public workspaceDatabase(userId: string): string {
+  public workspaceDatabase(accountId: string, workspaceId: string): string {
     return this.nativePath.join(
-      this.getWorkspaceDirectoryPath(userId),
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
       'workspace.db'
     );
   }
 
-  public workspaceFiles(userId: string): string {
-    return this.getWorkspaceFilesDirectoryPath(userId);
+  public workspaceSearchIndex(accountId: string, workspaceId: string): string {
+    return this.nativePath.join(
+      this.getWorkspaceDirectoryPath(accountId, workspaceId),
+      'search'
+    );
+  }
+
+  public workspaceFiles(accountId: string, workspaceId: string): string {
+    return this.getWorkspaceFilesDirectoryPath(accountId, workspaceId);
   }
 
   public workspaceFile(
-    userId: string,
+    accountId: string,
+    workspaceId: string,
     fileId: string,
     extension: string
   ): string {
     return this.nativePath.join(
-      this.getWorkspaceFilesDirectoryPath(userId),
+      this.getWorkspaceFilesDirectoryPath(accountId, workspaceId),
       fileId + extension
     );
   }

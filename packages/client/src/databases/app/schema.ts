@@ -141,6 +141,35 @@ export type SelectAvatar = Selectable<AvatarsTable>;
 export type InsertAvatar = Insertable<AvatarsTable>;
 export type UpdateAvatar = Updateable<AvatarsTable>;
 
+export enum WorkspaceCleanupStatus {
+  Pending = 'pending',
+  Completed = 'completed',
+  Failed = 'failed',
+}
+
+interface WorkspaceCleanupsTable {
+  id: ColumnType<string, string, never>;
+  account_id: ColumnType<string, string, never>;
+  workspace_id: ColumnType<string, string, never>;
+  user_id: ColumnType<string, string, never>;
+  workspace_path: ColumnType<string, string, string>;
+  database_path: ColumnType<string, string, string>;
+  search_index_path: ColumnType<string, string, string>;
+  status: ColumnType<
+    WorkspaceCleanupStatus,
+    WorkspaceCleanupStatus,
+    WorkspaceCleanupStatus
+  >;
+  attempts: ColumnType<number, number, number>;
+  last_error: ColumnType<string | null, string | null, string | null>;
+  created_at: ColumnType<string, string, string>;
+  updated_at: ColumnType<string, string, string>;
+}
+
+export type SelectWorkspaceCleanup = Selectable<WorkspaceCleanupsTable>;
+export type InsertWorkspaceCleanup = Insertable<WorkspaceCleanupsTable>;
+export type UpdateWorkspaceCleanup = Updateable<WorkspaceCleanupsTable>;
+
 export interface AppDatabaseSchema {
   servers: ServerTable;
   metadata: MetadataTable;
@@ -151,4 +180,5 @@ export interface AppDatabaseSchema {
   temp_files: TempFileTable;
   avatars: AvatarsTable;
   tabs: TabTable;
+  workspace_cleanups: WorkspaceCleanupsTable;
 }

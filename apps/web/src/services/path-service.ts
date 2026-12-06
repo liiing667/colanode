@@ -52,24 +52,32 @@ export class WebPathService implements PathService {
     return this.join(this.avatarsPath, avatarId + '.jpeg');
   }
 
-  public workspace(userId: string): string {
-    return this.join(this.workspacesPath, userId);
+  public workspace(accountId: string, workspaceId: string): string {
+    return this.join(this.workspacesPath, accountId, workspaceId);
   }
 
-  public workspaceDatabase(userId: string): string {
-    return this.join(this.workspace(userId), 'workspace.db');
+  public workspaceDatabase(accountId: string, workspaceId: string): string {
+    return this.join(this.workspace(accountId, workspaceId), 'workspace.db');
   }
 
-  public workspaceFiles(userId: string): string {
-    return this.join(this.workspace(userId), 'files');
+  public workspaceSearchIndex(accountId: string, workspaceId: string): string {
+    return this.join(this.workspace(accountId, workspaceId), 'search');
+  }
+
+  public workspaceFiles(accountId: string, workspaceId: string): string {
+    return this.join(this.workspace(accountId, workspaceId), 'files');
   }
 
   public workspaceFile(
-    userId: string,
+    accountId: string,
+    workspaceId: string,
     fileId: string,
     extension: string
   ): string {
-    return this.join(this.workspaceFiles(userId), fileId + extension);
+    return this.join(
+      this.workspaceFiles(accountId, workspaceId),
+      fileId + extension
+    );
   }
 
   public dirname(path: string): string {

@@ -72,36 +72,62 @@ describe('services/path-service', () => {
   });
 
   describe('workspace paths', () => {
-    const userId = 'user-123';
+    const accountId = 'account-123';
+    const workspaceId = 'workspace-456';
 
     it('builds workspace root path', () => {
-      expect(pathService.workspace(userId)).toBe('workspaces/user-123');
+      expect(pathService.workspace(accountId, workspaceId)).toBe(
+        'workspaces/account-123/workspace-456'
+      );
     });
 
     it('builds workspace database path', () => {
-      expect(pathService.workspaceDatabase(userId)).toBe(
-        'workspaces/user-123/workspace.db'
+      expect(pathService.workspaceDatabase(accountId, workspaceId)).toBe(
+        'workspaces/account-123/workspace-456/workspace.db'
+      );
+    });
+
+    it('builds a workspace scoped search index path', () => {
+      expect(pathService.workspaceSearchIndex(accountId, workspaceId)).toBe(
+        'workspaces/account-123/workspace-456/search'
       );
     });
 
     it('builds workspace files directory path', () => {
-      expect(pathService.workspaceFiles(userId)).toBe(
-        'workspaces/user-123/files'
+      expect(pathService.workspaceFiles(accountId, workspaceId)).toBe(
+        'workspaces/account-123/workspace-456/files'
       );
     });
 
     it('builds workspace file path with extension', () => {
-      expect(pathService.workspaceFile(userId, 'file-456', '.pdf')).toBe(
-        'workspaces/user-123/files/file-456.pdf'
-      );
+      expect(
+        pathService.workspaceFile(accountId, workspaceId, 'file-456', '.pdf')
+      ).toBe('workspaces/account-123/workspace-456/files/file-456.pdf');
     });
 
     it('builds workspace file path with different extensions', () => {
-      expect(pathService.workspaceFile(userId, 'doc-789', '.docx')).toBe(
-        'workspaces/user-123/files/doc-789.docx'
+      expect(
+        pathService.workspaceFile(accountId, workspaceId, 'doc-789', '.docx')
+      ).toBe('workspaces/account-123/workspace-456/files/doc-789.docx');
+      expect(
+        pathService.workspaceFile(accountId, workspaceId, 'img-001', '.jpg')
+      ).toBe('workspaces/account-123/workspace-456/files/img-001.jpg');
+    });
+
+    it('isolates two workspaces of the same account into different directories', () => {
+      const otherWorkspace = 'workspace-789';
+      expect(pathService.workspaceDatabase(accountId, workspaceId)).not.toBe(
+        pathService.workspaceDatabase(accountId, otherWorkspace)
       );
-      expect(pathService.workspaceFile(userId, 'img-001', '.jpg')).toBe(
-        'workspaces/user-123/files/img-001.jpg'
+      expect(pathService.workspaceSearchIndex(accountId, workspaceId)).not.toBe(
+        pathService.workspaceSearchIndex(accountId, otherWorkspace)
+      );
+    });
+
+    it('isolates the same workspace id across different accounts', () => {
+      const otherAccount = 'account-999';
+      expect(pathService.workspaceDatabase(accountId, workspaceId)).not.toBe(
+        pathService.workspaceDatabase(otherAccount, workspaceId)
       );
     });
   });
@@ -235,17 +261,19 @@ describe('services/path-service', () => {
   });
 
   describe('edge cases and special characters', () => {
-    it('handles workspace with special user ID characters', () => {
-      const specialUserId = 'user-123_abc-def';
-      expect(pathService.workspace(specialUserId)).toBe(
-        'workspaces/user-123_abc-def'
+    it('handles workspace with special account ID characters', () => {
+      const specialAccountId = 'user-123_abc-def';
+      expect(pathService.workspace(specialAccountId, 'workspace-id')).toBe(
+        'workspaces/user-123_abc-def/workspace-id'
       );
     });
 
     it('handles file IDs with UUIDs', () => {
       const fileId = '550e8400-e29b-41d4-a716-446655440000';
-      expect(pathService.workspaceFile('user', fileId, '.txt')).toBe(
-        'workspaces/user/files/550e8400-e29b-41d4-a716-446655440000.txt'
+      expect(
+        pathService.workspaceFile('account', 'workspace', fileId, '.txt')
+      ).toBe(
+        'workspaces/account/workspace/files/550e8400-e29b-41d4-a716-446655440000.txt'
       );
     });
 
